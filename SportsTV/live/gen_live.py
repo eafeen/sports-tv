@@ -128,6 +128,9 @@ def parse_index(js_text):
     return out
 
 
+DIAG = []  # 收集前几条失败原因，便于海外环境排查
+
+
 def resolve_steam(play_host, steam_id):
     """steam{id}.html -> sm_id -> /play/{sm_id}.html -> 真实 m3u8"""
     try:
@@ -152,6 +155,8 @@ def resolve_steam(play_host, steam_id):
         else:
             m2 = re.search(r'(https?:)?//[^"\'\s]+\.m3u8[^"\'\s]*', inner)
             if not m2:
+                if len(DIAG) < 5:
+                    DIAG.append(f"inner页无m3u8: {play_host} sm={sm_id} len={len(inner)}")
                 return None
             real = m2.group(0)
         if real.startswith("//"):
@@ -161,7 +166,9 @@ def resolve_steam(play_host, steam_id):
         if ".m3u8" not in real:
             return None
         return real
-    except Exception:
+    except Exception as e:
+        if len(DIAG) < 5:
+            DIAG.append(f"{play_host} steam={steam_id}: {type(e).__name__} {str(e)[:60]}")
         return None
 
 
@@ -243,6 +250,10 @@ def main():
 
     print("-" * 64)
     print(f"解签成功 {ok} 条，失败/跳过 {fail} 条")
+    if DIAG:
+        print("[诊断] 前几条失败原因：")
+        for d in DIAG:
+            print("   ", d)
 
     if ok < 3:
         print("[错误] 成功数过少，疑似源站变更，保留上次结果不覆盖")

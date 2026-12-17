@@ -1,0 +1,56 @@
+{
+  "name": "SportsTV 体育直播",
+  "description": "内置采集器版：88看球/飞球/瓜子/咖啡体育，开箱即用。个人学习自用，请勿传播。",
+  "spider": "https://raw.githubusercontent.com/eafeen/sports-tv/main/SportsTV/libs/spider.jar",
+  "sites": [
+    {
+      "key": "88看球",
+      "name": "⚽ 88 • 看球",
+      "type": 3,
+      "api": "csp_Sports88",
+      "searchable": 0,
+      "quickSearch": 0,
+      "changeable": 0,
+      "style": {
+        "type": "list"
+      }
+    },
+    {
+      "key": "飞球体育",
+      "name": "⚽ 飞球 • 体育",
+      "type": 3,
+      "api": "csp_SportsFeiqiu",
+      "searchable": 0,
+      "quickSearch": 0,
+      "changeable": 0,
+      "style": {
+        "type": "list"
+      }
+    },
+    {
+      "key": "GuaziTY",
+      "name": "⚽ 瓜子 • 体育",
+      "type": 3,
+      "api": "csp_SportsGuazi",
+      "searchable": 0,
+      "quickSearch": 0,
+      "changeable": 0,
+      "style": {
+        "type": "list"
+      }
+    },
+    {
+      "key": "咖啡体育",
+      "name": "⚽ 咖啡 • 体育",
+      "type": 3,
+      "api": "csp_SportsKafei",
+      "searchable": 0,
+      "quickSearch": 0,
+      "changeable": 0,
+      "style": {
+        "type": "list"
+      }
+    }
+  ],
+  "parses": []
+}

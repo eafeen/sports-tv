@@ -24,13 +24,32 @@ from datetime import datetime, timezone, timedelta
 
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
 
-# JRKAN 镜像站（会自动轮换，取第一个能拿到赛事清单的）
+# 赛事清单脚本：托管在阿里云 OSS，无地域限制、无反爬、无需 token（主路径）
+INDEX_URL = os.environ.get(
+    "INDEX_URL",
+    "https://im-imgs-bucket.oss-accelerate.aliyuncs.com/index.js",
+)
+
+# 播放域名（首页 PLAY_HOSTS 的 base64 解码结果，稳定；可配置覆盖）
+# 首页若可访问会自动更新为最新值；海外/IP受限时直接用这些默认值
+DEFAULT_PLAY_HOSTS = {
+    "line1": "http://play.sportsteam368.com",
+    "line2": "http://play.jgdhds.com",
+    "line3": "http://play.sportsteam7777.com",
+}
+# 环境变量覆盖：格式 "line1=http://a.com|line2=http://b.com|line3=http://c.com"
+_php = os.environ.get("PLAY_HOSTS", "").strip()
+if _php:
+    for _pair in _php.split("|"):
+        if "=" in _pair:
+            _k, _v = _pair.split("=", 1)
+            DEFAULT_PLAY_HOSTS[_k.strip()] = _v.strip()
+
+# JRKAN 镜像站首页（仅用于刷新 PLAY_HOSTS 的兜底路径；海外可能 403，失败不影响主路径）
 SITE_HOSTS = os.environ.get(
     "SITE_HOSTS",
-    "https://www.jrs15.com|https://www.jrs39.com|https://www.jrs80.com|https://www.03.com",
+    "https://www.jrs15.com|https://www.jrs39.com|https://www.jrs80.com|https://www.jrs03.com",
 ).split("|")
-# 修正 jrs03 完整域名（避免环境变量覆盖时写错）
-SITE_HOSTS = [h.replace("www.03.com", "www.jrs03.com") for h in SITE_HOSTS]
 
 REFERER = os.environ.get("REFERER", "")
 OUT_DIR = os.environ.get("OUT_DIR", ".")
@@ -158,32 +177,39 @@ def main():
     print("体育直播源生成器(无token直连版)  ", now)
     print("=" * 64)
 
-    # 1. 轮换镜像：找第一个能拿到赛事清单的站点
+    # 1. 主路径：直接从 OSS 读 index.js（无地域限制、无反爬、无需 token）
     index_js = None
-    play_hosts = None
-    used_site = None
-    for site in SITE_HOSTS:
-        site = site.strip().rstrip("/")
-        try:
-            home = http_get(site + "/", referer=REFERER or site, timeout=20)
-            idx_path, ph = parse_home(home, site)
-            if not idx_path or not ph:
-                print(f"[跳过] {site} 无 index.js/PLAY_HOSTS")
-                continue
-            js_url = idx_path if idx_path.startswith("http") else urllib.parse.urljoin(site + "/", idx_path)
-            js = http_get(js_url, referer=site, timeout=20)
-            matches = parse_index(js)
-            if not matches:
-                print(f"[跳过] {site} 赛事清单为空")
-                continue
-            index_js, play_hosts, used_site = matches, ph, site
-            print(f"[采用] {site}  赛事 {len(matches)} 场，播放域名 {len(ph)} 个")
-            break
-        except Exception as e:
-            print(f"[跳过] {site} -> {str(e)[:60]}")
+    play_hosts = dict(DEFAULT_PLAY_HOSTS)  # 先用内置播放域名
+    used_site = INDEX_URL
+    try:
+        js = http_get(INDEX_URL, referer="", timeout=20)
+        index_js = parse_index(js)
+        print(f"[采用] OSS {INDEX_URL.split('/')[-1]}  赛事 {len(index_js)} 场")
+    except Exception as e:
+        print(f"[OSS失败] {str(e)[:60]}，尝试镜像首页兜底")
+
+    # 兜底路径：若 OSS 失败，试站点首页里引用的 index.js（HOME 可能 403，尽力而为）
+    if not index_js:
+        for site in SITE_HOSTS:
+            site = site.strip().rstrip("/")
+            try:
+                home = http_get(site + "/", referer=REFERER or site, timeout=20)
+                idx_path, ph = parse_home(home, site)
+                if not idx_path:
+                    continue
+                if ph:  # 首页能拿到就用它的最新播放域名
+                    play_hosts.update(ph)
+                js_url = idx_path if idx_path.startswith("http") else urllib.parse.urljoin(site + "/", idx_path)
+                index_js = parse_index(http_get(js_url, referer=site, timeout=20))
+                if index_js:
+                    used_site = site
+                    print(f"[采用-兜底] {site}  赛事 {len(index_js)} 场")
+                    break
+            except Exception as e:
+                print(f"[跳过] {site} -> {str(e)[:60]}")
 
     if not index_js:
-        print("[错误] 所有镜像均无法获取赛事清单，保留上次结果不覆盖")
+        print("[错误] OSS 与所有镜像均无法获取赛事清单，保留上次结果不覆盖")
         sys.exit(0)
 
     # 2. 逐场逐线路解签

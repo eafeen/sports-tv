@@ -1,9 +1,17 @@
 name: 刷新体育直播源
 
+# 【定时刷新已停用 · 2026-12-17】
+# 直播源已迁移到腾讯云函数 SCF（国内 IP、零 token、实时解签），见 scf/ 目录。
+# 停用原因：GitHub Actions 是海外 IP，源站播放域名 play.sportsteam*.com 对海外
+#   返回 403（地域封锁），定时跑只会"保留上次结果不覆盖"；且若云函数也配了定时
+#   写回 GitHub，两边会双写冲突。
+# 本工作流仅保留 workflow_dispatch 供手动排障；不要在 Actions 页面重新启用定时。
+# 如需恢复：取消下方 schedule 注释，并在 Actions 页面启用本工作流。
+
 on:
-  schedule:
-    # 每 2 小时刷新一次（UTC，北京时间 = UTC+8）
-    - cron: '0 */2 * * *'
+  # schedule:
+  #   # 每 2 小时刷新一次（UTC，北京时间 = UTC+8）
+  #   - cron: '0 */2 * * *'
   workflow_dispatch:
 
 concurrency:

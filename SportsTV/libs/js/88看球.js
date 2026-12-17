@@ -2,7 +2,7 @@ var rule = {
   // ========== 维护区：网址失效时，只改下面 host 这一行 ==========
   // 备用域名：http://www.88kanqiu.cc
   title: '88看球',
-  host: 'http://www.88kanqiu.win',
+  host: 'https://www.88kanqiu.bar/',
   // ============================================================
   url: '/match/fyclass/live',
   searchUrl: '',

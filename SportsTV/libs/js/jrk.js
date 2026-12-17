@@ -1,9 +1,9 @@
 var rule = {
   // ========== 维护区：网址失效时，只改下面 host 这一行 ==========
-  // 备用域名：www.jrkan365.com / www.jrskan.com / jrsyyds.com / www.jryyds.com
-  // 最新网址可在 www.qiumi1314.co 查询
+  // 备用域名：www.jrs13.com / www.jrs14.com / jrs03.com / www.jrs80.com
+  // 最新网址可在 www.qiumi1314.com 查询
   title: 'JRKAN直播',
-  host: 'http://www.jrkan2022.com/?lan=1',
+  host: 'https://www.jrs15.com/',
   // ============================================================
   url: '/fyclass',
   searchUrl: '',

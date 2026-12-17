@@ -1,0 +1,48 @@
+name: 刷新体育直播源
+
+on:
+  schedule:
+    # 每 2 小时刷新一次（UTC，北京时间 = UTC+8）
+    - cron: '0 */2 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: refresh-live
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+
+      - name: 设置 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 运行直播源生成器
+        env:
+          CQ_TOKEN: ${{ secrets.CQ_TOKEN }}
+          OUT_DIR: SportsTV/live
+          REFERER: https://www.jrs15.com/
+          MAX_LINES: '120'
+          TIMEOUT: '12'
+        run: python SportsTV/live/gen_live.py
+
+      - name: 有变化才提交
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet -- SportsTV/live/live.m3u SportsTV/live/live.txt; then
+            echo "内容无变化，跳过提交"
+          else
+            git add SportsTV/live/live.m3u SportsTV/live/live.txt
+            git commit -m "chore: 刷新体育直播源 $(date -u +%Y-%m-%dT%H:%MZ)"
+            git push
+          fi

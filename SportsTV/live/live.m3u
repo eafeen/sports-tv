@@ -1,31 +1,49 @@
 #EXTM3U
-#EXTINF:-1 group-title="说明",生成时间 2026-12-17 17:07:01（每2小时自动刷新）
+#EXTINF:-1 group-title="说明",生成时间 2026-12-17 17:21:38（每2小时自动刷新·无token直连）
 #
-#EXTINF:-1 group-title="女足协杯",[女足协杯]江苏南京女足VS北京城建女足 12-17 1500 主播解说①
+#EXTINF:-1 group-title="女足协杯",女足协杯 江苏南京女足 VS 北京城建女足 12-17 1500 [line1]
 https://hdl3.hwshb.com/6cf6e5bd52f04b5db8f63e0a40c3aaed/38133428.m3u8?token=007eJxTYKhdFiNy7yzjw5yJNVE%2F%2FwTkpNyS0Z3%2BSVakbpEqB8%2FlW2sVGMyS08xSTZNSTI3SDEySTFOSLNLMjFMNEk0Mko0TE1NTHi1Szm4IZGSY%2FL0kk5GBkYEFiEF8JjDJDCZZwCQHg7GFobGxiZEFJ4OppbmpoaWFsREA0e8lsw%3D%3D&userUid=597519832&lts=1797497570791&ttl=86400
-#EXTINF:-1 group-title="女足协杯",[女足协杯]江苏南京女足VS北京城建女足 12-17 1500 主播解说②
-https://hdl3.hwshb.com/6cf6e5bd52f04b5db8f63e0a40c3aaed/23870109.m3u8?token=007eJxTYPgZ9cTBrTqGz0fi0Wm17ivF732S1qr3LQg%2Bu5X5s977FycVGMyS08xSTZNSTI3SDEySTFOSLNLMjFMNEk0Mko0TE1NTHi5Szm4IZGSQzOpPZWRgZGABYhCfCUwyg0kWMMnBYGRsYW5gaGDJyWBqaW5qaGlhZAoAF9kmDQ%3D%3D&userUid=597519825&lts=1797497569954&ttl=86400
-#EXTINF:-1 group-title="NBL",[NBL]悉尼国王VS凯恩斯太攀蛇 12-17 1630 主播解说①
+#EXTINF:-1 group-title="NBL",NBL 悉尼国王 VS 凯恩斯太攀蛇 12-17 1630 [line1]
 https://hdl3.hwshb.com/6cf6e5bd52f04b5db8f63e0a40c3aaed/41343413.m3u8?token=007eJxTYNi3bvKdK78WZj4WTg3r4b1nfieD%2FWpZ88vTXyR57vVv86xRYDBLTjNLNU1KMTVKMzBJMk1JskgzM041SDQxSDZOTExNebJIObshkJHh4kv7V4wMjAwsQAziM4FJZjDJAiY5GEwMjU2MgQQng4WFobGBmaGlCQD09Chn&userUid=881306194&lts=1797497572436&ttl=86400
-#EXTINF:-1 group-title="NBL",[NBL]悉尼国王VS凯恩斯太攀蛇 12-17 1630 主播解说②
-https://hdl3.hwshb.com/6cf6e5bd52f04b5db8f63e0a40c3aaed/41041550.m3u8?token=007eJxTYJDYJPPtWESr7d7j85pqbrPwBSYf79q%2F%2FmyS6%2FKEE09vrvNRYDBLTjNLNU1KMTVKMzBJMk1JskgzM041SDQxSDZOTExNebxIObshkJHhG8eSu4wMjAwsQAziM4FJZjDJAiY5GEwMDUwMTU0NOBlMLc1NDS0tjC0BeB4nZg%3D%3D&userUid=597519839&lts=1797497571604&ttl=86400
-#EXTINF:-1 group-title="NBL",[NBL]悉尼国王VS凯恩斯太攀蛇 12-17 1630 主播解说③
-https://hdl3.hwshb.com/6cf6e5bd52f04b5db8f63e0a40c3aaed/83758743.m3u8?token=007eJxTYJhS7cT0jvETC%2BfNm0dsFQo2sDdVfH9qp%2FjzTBl3%2Bxvxfx8UGMyS08xSTZNSTI3SDEySTFOSLNLMjFMNEk0Mko0TE1NTHi9Szm4IZGSY%2BfhnEiMDIwMLEIP4TGCSGUyygEkOBgtjc1MLcxNjTgYLC0NjAzNDCxMADZ4mvQ%3D%3D&userUid=881306184&lts=1797497571229&ttl=86400
-#EXTINF:-1 group-title="NBL",[NBL]悉尼国王VS凯恩斯太攀蛇 12-17 1630 主播解说④
-https://hdl3.hwshb.com/6cf6e5bd52f04b5db8f63e0a40c3aaed/63177565.m3u8?token=007eJxTYFjDfObCQpO0w6v6Zxx5Iyr1ePqZohz1W98CDnps3dG8qc9MgcEsOc0s1TQpxdQozcAkyTQlySLNzDjVINHEINk4MTE15eEi5eyGQEYGrXXvmhkZGBlYgBjEZwKTzGCSBUxyMJgZG5qbm5qZcjJYWBgaG5gZmhsAAMAWJ8g%3D&userUid=881306170&lts=1797497569954&ttl=86400
-#EXTINF:-1 group-title="印尼超",[印尼超]PSM望加锡VS加鲁达亚克萨 12-17 1630 主播解说①
+#EXTINF:-1 group-title="印尼超",印尼超 PSM望加锡 VS 加鲁达亚克萨 12-17 1630 [line1]
 https://hdl3.hwshb.com/6cf6e5bd52f04b5db8f63e0a40c3aaed/66624225.m3u8?token=007eJxTYNgs9USo%2BU6gaYtvff75TxcsJcpS9OxczeOaNuoF7PL1u6TAYJacZpZqmpRiapRmYJJkmpJkkWZmnGqQaGKQbJyYmJryZJFydkMgI4PMNbZuRgZGBhYgBvGZwCQzmGQBkxwMZmZmRiZGRqacDKaW5qaGlhamBgAIJyN7&userUid=597519850&lts=1797497572836&ttl=86400
-#EXTINF:-1 group-title="印尼超",[印尼超]PSM望加锡VS加鲁达亚克萨 12-17 1630 主播解说②
-https://hdl3.hwshb.com/6cf6e5bd52f04b5db8f63e0a40c3aaed/64257707.m3u8?token=007eJxTYNDpN1v24dMlc1kTrQ%2FX74tM%2Fdzk3n7lyYopq88%2B0O3qarJRYDBLTjNLNU1KMTVKMzBJMk1JskgzM041SDQxSDZOTExNebhIObshkJHBw4XxHiMDIwMLEIP4TGCSGUyygEkOBjMTI1NzcwNzTgZTS3NTQ0sLIxMAjqYm%2Fw%3D%3D&userUid=597519824&lts=1797497569953&ttl=86400
-#EXTINF:-1 group-title="【医工学习日志】获取更多",【医工学习日志】获取更多
-http://iptv.cqshushu.com/wx.mp4
-#EXTINF:-1 group-title="女足协杯",[女足协杯]江苏南京 VS 北京城建1500[线路Q1]
-https://hello.ooo0ooo.top/live/4679589.m3u8
-#EXTINF:-1 group-title="女足协杯",[女足协杯]江苏南京 VS 北京城建1500[线路X1]
-https://www.rtmpcdn.com/live/1e83e107-845f-4b8d-ace7-30524967fb5a.m3u8
-#EXTINF:-1 group-title="泰足总",[泰足总]博乐大学 VS 泰路警察1600[线路Q1]
-https://hls.suanzsd6.com/live/sd-6MxjoVHLWmYbEJTmbV.m3u8?txSecret=c578ea5a5c3f3d13446702b814764835
-#EXTINF:-1 group-title="泰足总",[泰足总]博乐大学 VS 泰路警察1600[线路Q2]
-https://hello.ooo0ooo.top/live/4673768.m3u8
-#EXTINF:-1 group-title="2026-12-17",2026-12-17 1935 [CBA常规赛]广东东阳光 VS 浙江稠州金租
-https://sf1-cdn-tos.huoshanstatic.com/obj/media-fe/xgplayer_doc_video/mp4/xgplayer-demo-720p.mp4
+#EXTINF:-1 group-title="澳女篮",澳女篮 珀斯山猫女篮 VS 南区飞人女篮 12-17 1800 [line1]
+https://hdl3.hwshb.com/6cf6e5bd52f04b5db8f63e0a40c3aaed/43515177.m3u8?token=007eJxTYLC%2F21ujETp13RyF7vezv85rlnn8t37H1Z%2BmpZXqJ1ddCVdXYDBLTjNLNU1KMTVKMzBJMk1JskgzM041SDQxSDZOTExNebpIObshkJEhR%2BmVFyMDIwMLEIP4TGCSGUyygEkOBhNjU0NTQ3NzTgZTS3NTQ0sLU1MApjMnWw%3D%3D&userUid=597519855&lts=1797497573256&ttl=86400
+#EXTINF:-1 group-title="韩篮甲",韩篮甲 蔚山现代太阳神 VS 原州东浦新世代 12-17 1800 [line1]
+https://hdl3.hwshb.com/6cf6e5bd52f04b5db8f63e0a40c3aaed/93445041.m3u8?token=007eJxTYGDNODDdIYObk6X688OKriMPcqUWLGVdU%2FXYNXlX0oM3LWEKDGbJaWappkkppkZpBiZJpilJFmlmxqkGiSYGycaJiakpjxYpZzcEMjJYLrqXwcjAyMACxCA%2BE5hkBpMsYJKDwdLYxMTUwMSQk8HU0tzU0NLC2BAAs2kljw%3D%3D&userUid=597519831&lts=1797497570780&ttl=86400
+#EXTINF:-1 group-title="越南联",越南联 清化 VS 河内FC 12-17 1800 [line1]
+https://hdl3.hwshb.com/6cf6e5bd52f04b5db8f63e0a40c3aaed/29502165.m3u8?token=007eJxTYPBOOn1tanCEVtpHnar%2Bqe%2Bc%2FOWTpMVqWo7%2FKbyfME2nrEaBwSw5zSzVNCnF1CjNwCTJNCXJIs3MONUg0cQg2TgxMTVlaadSdkMgI4O0m89BRgZGBhYgBvGZwCQzmGQBkxwMRpamBkaGZqacDKaW5qYGJpbGlgBQgCP8&userUid=597504939&lts=1797425573712&ttl=86400
+#EXTINF:-1 group-title="阿塞超",阿塞超 萨巴赫 VS 萨姆加耶特 12-17 1900 [line1]
+https://hdl3.hwshb.com/6cf6e5bd52f04b5db8f63e0a40c3aaed/13795214.m3u8?token=007eJxTYEjcxcS5R67lvrzR5m%2FskslGgS8L790567joTuH3zzXZDF8UGMyS08xSTZNSTI3SDEySTFOSLNLMjFMNEk0Mko0TE1NTni5Szm4IZGS4Y7BZhJGBkYEFiEF8JjDJDCZZwCQHg6GxuaWpkaEJJ4OppbmpoaWFqQkA1mAlxw%3D%3D&userUid=597519854&lts=1797497573250&ttl=86400
+#EXTINF:-1 group-title="WCBA",WCBA 陕西榆林天泽女篮 VS 浙江稠州银行女篮 12-17 1930 [line1]
+https://hdl3.hwshb.com/6cf6e5bd52f04b5db8f63e0a40c3aaed/24703745.m3u8?token=007eJxTYNiTPtH6TdjE9eaTf2%2FaYX93z6y1RwXr17xev5qt3PTp9OsXFRjMktPMUk2TUkyN0gxMkkxTkizSzIxTDRJNDJKNExNTUx4vUs5uCGRk2DJzDhsjAyMDCxCD%2BExgkhlMsoBJDgYjE3MDY3MTU04GCwtDYwMzQwtzAB2aKHg%3D&userUid=881306187&lts=1797497571626&ttl=86400
+#EXTINF:-1 group-title="WCBA",WCBA 福建金篮女篮 VS 北京首钢园女篮 12-17 1930 [line1]
+https://hdl3.hwshb.com/6cf6e5bd52f04b5db8f63e0a40c3aaed/45498481.m3u8?token=007eJxTYIg%2BzSr4gNni7wnGjWHr775wLCoucRfYFjNZ1yiTJeDd1U4FBrPkNLNU06QUU6M0A5Mk05QkizQz41SDRBODZOPExNSUJ4uUsxsCGRm05qibMzIwMrAAMYjPBCaZwSQLmORgMDE1sbQwsTDkZDC1NDc1BLKNARI%2BI30%3D&userUid=597519843&lts=1797497572015&ttl=86400
+#EXTINF:-1 group-title="中NBL",中NBL 张家口体文旅 VS 香港金牛 12-17 1930 [line1]
+https://hdl3.hwshb.com/6cf6e5bd52f04b5db8f63e0a40c3aaed/15376271.m3u8?token=007eJxTYPi19onGQdnFc72F09be5r27J0VKdtvdE50WfWsKJtY3nj%2BlwGCWnGaWapqUYmqUZmCSZJqSZJFmZpxqkGhikGycmJia8miRcnZDICPDSj6GK4wMjAwsQAziM4FJZjDJAiY5GAxNjc3NjMwNORksLAyNDcwMzU0BWjgmgw%3D%3D&userUid=881306175&lts=1797497570374&ttl=86400
+#EXTINF:-1 group-title="东盟锦标",东盟锦标 掸邦联 VS 泰港 12-17 1930 [line1]
+https://hdl3.hwshb.com/6cf6e5bd52f04b5db8f63e0a40c3aaed/72212869.m3u8?token=007eJxTYFgXuIv%2F7MrECC6Pf%2B5HXx598UDtdJpLSWDeVxePrAcvH15WYDBLTjNLNU1KMTVKMzBJMk1JskgzM041SDQxSDZOTExNebpIObshkJHhrIRZACMDIwMLEIP4TGCSGUyygEkOBnMjI0MjCzNLTgYLC0NjAzMjA0MAlkInEg%3D%3D&userUid=881306201&lts=1797497573246&ttl=86400
+#EXTINF:-1 group-title="印度超",印度超 孟买城 VS 莫亨巴根 12-17 1930 [line1]
+https://hdl3.hwshb.com/6cf6e5bd52f04b5db8f63e0a40c3aaed/86141720.m3u8?token=007eJxTYAhcPnHqweg51zyWXDg08VjhdxGt6vkKZbrbel64TqjmWs%2BkwGCWnGaWapqUYmqUZmCSZJqSZJFmZpxqkGhikGycmJia8nCRcnZDICMDT01kFCMDIwMLEIP4TGCSGUyygEkOBgszQxNDcyMDTgYLC0NjAzNDM0sA5nklHQ%3D%3D&userUid=881306169&lts=1797497569954&ttl=86400
+#EXTINF:-1 group-title="女足协杯",女足协杯 辽宁沈北禾丰女足 VS 上海国泰海通女足 12-17 1930 [line1]
+https://hdl3.hwshb.com/6cf6e5bd52f04b5db8f63e0a40c3aaed/82095217.m3u8?token=007eJxTYHiQVm909tyxqv%2Bv1httmiLhH6L5VvO%2FrpvG3tOTEg4xftigwGCWnGaWapqUYmqUZmCSZJqSZJFmZpxqkGhikGycmJia8mSRcnZDICMDT%2BDZI4wMjAwsQAziM4FJZjDJAiY5GCyMDCxNjQzNORksLAyNDcwMLQ0Afbkm7A%3D%3D&userUid=881306190&lts=1797497572026&ttl=86400
+#EXTINF:-1 group-title="CBA",CBA 福建 VS 北控 12-17 1935 [line1]
+https://hdl3.hwshb.com/6cf6e5bd52f04b5db8f63e0a40c3aaed/45623418.m3u8?token=007eJxTYHgq1PGucXLb6h3SfVJ3088lOVlFXmA3XnD79b%2FVzkda94orMJglp5mlmialmBqlGZgkmaYkWaSZGacaJJoYJBsnJqamPFqknN0QyMhQ5SjozsjAyMACxCA%2BE5hkBpMsYJKDwcTUzMjYxNCCk8HCwtDYwMzQwgAAGeYlqQ%3D%3D&userUid=881306180&lts=1797497570803&ttl=86400
+#EXTINF:-1 group-title="CBA",CBA 广东 VS 浙江 12-17 1935 [line1]
+https://hdl3.hwshb.com/6cf6e5bd52f04b5db8f63e0a40c3aaed/28576003.m3u8?token=007eJxTYOjkfDB5h%2BJ18z%2BMgdHtHLGOseFzm9bqXCpeNLE99SmncYMCg1lymlmqaVKKqVGagUmSaUqSRZqZcapBoolBsnFiYmrKo0XK2Q2BjAxeumFmjAyMDCxADOIzgUlmMMkCJjkYjCxMzc0MDIw5GSwsDI0NzAzNLQD9gSMi&userUid=881306178&lts=1797497570780&ttl=86400
+#EXTINF:-1 group-title="东盟锦标",东盟锦标 万隆 VS 柔佛新山 12-17 2000 [line1]
+https://hdl3.hwshb.com/6cf6e5bd52f04b5db8f63e0a40c3aaed/27149374.m3u8?token=007eJxTYLh3d5f5Zt7vK12ezzJyk%2BhaH3PNjtH%2BIu%2F%2Facznrtane29VYDBLTjNLNU1KMTVKMzBJMk1JskgzM041SDQxSDZOTExNebpIObshkJHhyYorbYwMjAwsQAziM4FJZjDJAiY5GIzMDU0sjc1NOBksLAyNDcyMDIwAPk4m2A%3D%3D&userUid=881306202&lts=1797497573256&ttl=86400
+#EXTINF:-1 group-title="东盟锦标",东盟锦标 柴桢 VS 狮城水手 12-17 2000 [line1]
+https://hdl3.hwshb.com/6cf6e5bd52f04b5db8f63e0a40c3aaed/53785739.m3u8?token=007eJxTYGioDiibo31oc%2BypA48efdWZPIl9%2Flzpt22vTv26vKN84ZVvCgxmyWlmqaZJKaZGaQYmSaYpSRZpZsapBokmBsnGiYmpKU8WKWc3BDIyrMxa1MXIwMjAAsQgPhOYZAaTLGCSg8HU2NzC1NzYkpPB1NLc1NDSwtQIAIxfKeA%3D&userUid=597519852&lts=1797497572864&ttl=86400
+#EXTINF:-1 group-title="印尼超",印尼超 德瓦 VS 伊森穆朗 12-17 2000 [line1]
+https://hdl3.hwshb.com/6cf6e5bd52f04b5db8f63e0a40c3aaed/27246945.m3u8?token=007eJxTYPj0tvjghQcF%2Fx%2BpsO36Ub1x%2B5%2BdEkwZvivPdC58YcGrrSynwGCWnGaWapqUYmqUZmCSZJqSZJFmZpxqkGhikGycmJia8miRcnZDICODOHdoByMDIwMLEIP4TGCSGUyygEkOBiNzIxMzSxNTTgZTS3NTQ0sLI3MAi3smTQ%3D%3D&userUid=597519827&lts=1797497570368&ttl=86400
+#EXTINF:-1 group-title="越南联",越南联 河内公安 VS 海防 12-17 2015 [line1]
+https://hdl3.hwshb.com/6cf6e5bd52f04b5db8f63e0a40c3aaed/83116334.m3u8?token=007eJxTYJj6O9E3r0v8yOG93cxCPwOutOxodZ0s%2F9gxJdaqu%2BurTL4Cg1lymlmqaVKKqVGagUmSaUqSRZqZcapBoolBsnFiYmrK40XK2Q2BjAwyc459ZmRgZGABYhCfCUwyg0kWMMnBYGFsaGhmbGzCyWBhYWhsYGZoYQEA4k8l1w%3D%3D&userUid=881306188&lts=1797497571653&ttl=86400
+#EXTINF:-1 group-title="土甲",土甲 马丁1969体育 VS 萨勒耶尔 12-17 2200 [line1]
+https://hdl3.hwshb.com/6cf6e5bd52f04b5db8f63e0a40c3aaed/92320452.m3u8?token=007eJxTYFjEdUfs5bbclqVMks5sUy%2B%2Bmq3bMuWAcuH0A80s95TbnvxXYDBLTjNLNU1KMTVKMzBJMk1JskgzM041SDQxSDZOTExNebhIObshkJFhgQtrNCMDIwMLEIP4TGCSGUyygEkOBksjYyMDE1MjTgYLC0NjAzNDcyMArR8k6A%3D%3D&userUid=881306172&lts=1797497569960&ttl=86400
+#EXTINF:-1 group-title="印度超",印度超 班加罗尔 VS 东孟加拉 12-17 2200 [line1]
+https://hdl3.hwshb.com/6cf6e5bd52f04b5db8f63e0a40c3aaed/40190236.m3u8?token=007eJxTYGB8u7gm5zanvYthgcym64xNGsotX1g6pyfFWe%2FkO3vRUFuBwSw5zSzVNCnF1CjNwCTJNCXJIs3MONUg0cQg2TgxMTXlySLl7IZARoYtE3TDGRkYGViAGMRnApPMYJIFTHIwmBgYWhoYGZtxMlhYGBobmBlamgMApJkivQ%3D%3D&userUid=881306197&lts=1797497572839&ttl=86400
+#EXTINF:-1 group-title="阿塞超",阿塞超 卡拉巴克 VS 卡帕兹PFK 12-17 2230 [line1]
+https://hdl3.hwshb.com/6cf6e5bd52f04b5db8f63e0a40c3aaed/53890112.m3u8?token=007eJxTYMiW%2B6c344KU5adanoUHH882T%2FqrbJa7eWHklu8bQn8kbHmswGCWnGaWapqUYmqUZmCSZJqSZJFmZpxqkGhikGycmJia8miRcnZDICODyjQpH0YGRgYWIAbxmcAkM5hkAZMcDKbGFpYGhoZGnAymluamhpYWRpYAQlEmSg%3D%3D&userUid=597519829&lts=1797497570377&ttl=86400
+#EXTINF:-1 group-title="沙特联",沙特联 利雅得体育 VS 吉达联合 12-17 2245 [line1]
+https://hdl3.hwshb.com/6cf6e5bd52f04b5db8f63e0a40c3aaed/51503740.m3u8?token=007eJxTYDj56fYv1befSysP3KxNDjt9653n9Nlhsa2XmtOYt8embPNWYDBLTjNLNU1KMTVKMzBJMk1JskgzM041SDQxSDZOTExNebpIObshkJHh7L5aZUYGRgYWIAbxmcAkM5hkAZMcDKaGpgbG5iYGnAwWFobGBmZGBsYATT8omA%3D%3D&userUid=881306203&lts=1797497573261&ttl=86400

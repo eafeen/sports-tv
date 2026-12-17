@@ -26,12 +26,12 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: 运行直播源生成器
+      - name: 运行直播源生成器（无 token 直连源站）
         env:
-          CQ_TOKEN: ${{ secrets.CQ_TOKEN }}
           OUT_DIR: SportsTV/live
           REFERER: https://www.jrs15.com/
-          MAX_LINES: '120'
+          MAX_LINES: '150'
+          LINES_PER_MATCH: '3'
           TIMEOUT: '12'
         run: python SportsTV/live/gen_live.py
 

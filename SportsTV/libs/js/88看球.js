@@ -37,18 +37,21 @@ var rule = {
     // 取流原理（2026-12 实测）：
     // 详情页 /live/{id}/play 把线路藏在混淆 JS 里，但存在干净接口 /live/{id}/source，
     // 返回 {"data": "盐+base64(盐)"}，base64 解开后是 {links:[{url,name}]}。
-    // 这里：从详情页 url 提取 id → 请求 /live/{id}/source → 正则抓 eyJ 开头的 base64 →
-    // 用 CryptoJS 解码 → JSON.parse → 拼成 名称$地址，多条线路用 # 分隔。
+    // 关键：drpy 的 request() 不会自动拼 host，必须传完整 URL！
+    // 所以从 input（详情页完整URL）里提取域名 base，再拼 /live/{id}/source。
+    // 这样域名换了，只要 host 改了、一级能列出赛事，取流就自动跟随新域名。
     "lists": "js:LISTS=[];" +
+      "var base=(input.match(/^(https?:\\/\\/[^/]+)/)||[])[1]||'https://www.88kanqiu.bar';" +
       "var mid=(input.match(/\\/live\\/(\\d+)/)||[])[1];" +
       "if(mid){" +
-        "var h=request('/live/'+mid+'/source');" +
+        "var h=request(base+'/live/'+mid+'/source');" +
         "var m=(h||'').match(/(eyJ[A-Za-z0-9+\\/=]+)/);" +
         "if(m){try{" +
-          "var j=JSON.parse(CryptoJS.enc.Utf8.stringify(CryptoJS.enc.Base64.parse(m[1])));" +
+          "var txt=CryptoJS.enc.Utf8.stringify(CryptoJS.enc.Base64.parse(m[1]));" +
+          "var j=JSON.parse(txt);" +
           "var d=(j.links||[]).map(function(it){return (it.name||'线路')+'$'+it.url;});" +
           "TABS.forEach(function(tab){LISTS.push(d)});" +
-        "}catch(e){}}" +
+        "}catch(e){log('88解流失败:'+e.message)}}" +
       "}"
   },
   搜索: ''

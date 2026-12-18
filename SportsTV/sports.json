@@ -52,5 +52,14 @@
       }
     }
   ],
+  "lives": [
+    {
+      "name": "⚽ 实时体育",
+      "type": 0,
+      "url": "https://1393452351-9bzdc62za5.ap-guangzhou.tencentscf.com",
+      "epg": "",
+      "logo": ""
+    }
+  ],
   "parses": []
 }

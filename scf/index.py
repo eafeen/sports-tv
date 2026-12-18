@@ -43,6 +43,23 @@ LINES_PER_MATCH = int(os.environ.get("LINES_PER_MATCH", "3"))
 MAX_MATCHES = int(os.environ.get("MAX_MATCHES", "60"))
 TIMEOUT = int(os.environ.get("TIMEOUT", "10"))
 
+# 流域名重写（关键）：源站解签给出的 hdl3.hwshb.com 是不存在的域名（NXDOMAIN），
+# 电视端解析不了就会一直转圈；CDN 实际域名是 bhswh.com（hdl3/hdl5 均如此）。
+# 格式 "旧=新|旧=新"，可配多个；设为空字符串可关闭重写。
+_rewrite_pairs = []
+for _pair in os.environ.get("STREAM_HOST_REWRITE", "hwshb.com=bhswh.com").split("|"):
+    if "=" in _pair:
+        _a, _b = _pair.split("=", 1)
+        if _a.strip() and _b.strip():
+            _rewrite_pairs.append((_a.strip(), _b.strip()))
+
+
+def rewrite_stream_host(url):
+    for old, new in _rewrite_pairs:
+        url = url.replace(old, new)
+    return url
+
+
 # GitHub 写回（可选；定时触发且配了 GITHUB_TOKEN 才用）
 GH_TOKEN = os.environ.get("GITHUB_TOKEN", "").strip()
 GH_REPO = os.environ.get("GH_REPO", "eafeen/sports-tv").strip()
@@ -126,7 +143,7 @@ def resolve_steam(play_host, steam_id):
             real = "https:" + real
         if "%3A%2F%2F" in real or "%3A//" in real:
             real = urllib.parse.unquote(real)
-        return real if ".m3u8" in real else None
+        return rewrite_stream_host(real) if ".m3u8" in real else None
     except Exception:
         return None
 

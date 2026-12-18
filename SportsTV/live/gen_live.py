@@ -57,6 +57,21 @@ TIMEOUT = int(os.environ.get("TIMEOUT", "12"))
 MAX_LINES = int(os.environ.get("MAX_LINES", "150"))
 LINES_PER_MATCH = int(os.environ.get("LINES_PER_MATCH", "3"))  # 每场取几条线路
 
+# 流域名重写（关键）：解签给出的 hdl3.hwshb.com 是不存在的域名（NXDOMAIN），
+# 电视端解析不了会一直转圈；CDN 实际域名为 bhswh.com。格式 "旧=新|旧=新"。
+REWRITE_PAIRS = []
+for _pair in os.environ.get("STREAM_HOST_REWRITE", "hwshb.com=bhswh.com").split("|"):
+    if "=" in _pair:
+        _a, _b = _pair.split("=", 1)
+        if _a.strip() and _b.strip():
+            REWRITE_PAIRS.append((_a.strip(), _b.strip()))
+
+
+def rewrite_stream_host(url):
+    for old, new in REWRITE_PAIRS:
+        url = url.replace(old, new)
+    return url
+
 
 def http_get(url, referer=None, timeout=None):
     timeout = timeout or TIMEOUT
@@ -165,7 +180,7 @@ def resolve_steam(play_host, steam_id):
             real = urllib.parse.unquote(real)
         if ".m3u8" not in real:
             return None
-        return real
+        return rewrite_stream_host(real)
     except Exception as e:
         if len(DIAG) < 5:
             DIAG.append(f"{play_host} steam={steam_id}: {type(e).__name__} {str(e)[:60]}")

@@ -54,7 +54,14 @@
   ],
   "lives": [
     {
-      "name": "⚽ 实时体育",
+      "name": "⚽ 实时体育（多源）",
+      "type": 1,
+      "url": "https://1393452351-9bzdc62za5.ap-guangzhou.tencentscf.com/?fmt=json",
+      "epg": "",
+      "logo": ""
+    },
+    {
+      "name": "⚽ 实时体育（备用）",
       "type": 0,
       "url": "https://1393452351-9bzdc62za5.ap-guangzhou.tencentscf.com",
       "epg": "",

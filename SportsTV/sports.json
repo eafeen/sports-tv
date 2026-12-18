@@ -1,7 +1,7 @@
 {
   "name": "SportsTV 体育直播",
   "description": "内置采集器版：88看球/飞球/瓜子/咖啡体育，开箱即用。个人学习自用，请勿传播。",
-  "spider": "https://raw.githubusercontent.com/eafeen/sports-tv/main/SportsTV/libs/spider.jar",
+  "spider": "https://gh-proxy.org/https://raw.githubusercontent.com/eafeen/sports-tv/main/SportsTV/libs/spider.jar",
   "sites": [
     {
       "key": "88看球",

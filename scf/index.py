@@ -1,23 +1,21 @@
 # -*- coding: utf-8 -*-
 """
-腾讯云函数 SCF · JRKAN 体育直播源（零 token / 国内 IP 实时解签 / 多源）
+腾讯云函数 SCF · 体育直播源（JRKAN + 大米 双源 / 零 token / 国内 IP 实时解签 / 多源合并）
 
 原理：
-  - 从阿里云 OSS 读赛事清单 index.js（赛事名/对阵/时间/线路ID，无 token）
-  - 打开每场的播放页 steam{id}.html，抓出页面上全部播放源按钮（9 个）
-  - 两类源分别解签：
+  - JRKAN：读 OSS 赛事清单 index.js -> 播放页 steam{id}.html -> 抓全部播放源按钮
       A) /play/sm.html?id=N  -> /play/N.html -> msss.html?id=<urlencoded m3u8>
       B) /play/{txf,mgxl,kbs,pao,oo}/?id=... -> encodedStr -> XXTEA 解密 -> {ts,url}
-  - 每场比赛汇总为一个 channel，输出 TVBox 直播 JSON（channels[].urls[]）即可在
-    OK影视 点进条目后切换线路；同时兼容 m3u。
-  - 纯标准库，无第三方依赖
+  - 大米：读 damizhibo.com/list.json -> signals[].url 直链 m3u8（无需解签）
+  - 两源按「队名集合 + 日期」归一化匹配，同一场比赛的线路合并进一个 channel 的 urls[]，
+    点进 OK影视 条目即可切换线路；两源互为备份，一源挂了另一源仍在。
+  - 输出 TVBox 直播 JSON（channels[].urls[]）；仍兼容 m3u。纯标准库，无第三方依赖。
 
-两种触发：
-  1) HTTP 触发（函数 URL）：默认返回 m3u；?fmt=json 返回 TVBox 多源 JSON
-  2) 定时触发：可选把 m3u 写回 GitHub（配 GITHUB_TOKEN 才写）
+触发：
+  1) HTTP（函数 URL）：默认 m3u；?fmt=json 多源 JSON；?fmt=debug 看两源统计
+  2) 定时：可选把 m3u 写回 GitHub（配 GITHUB_TOKEN 才写）
 
-缓存：内存缓存 CACHE_TTL 秒；并发解签提速。
-仅供个人学习、自用，请勿公开传播。
+缓存：内存 CACHE_TTL 秒；并发解签 + 并发探测提速。仅供个人学习自用，请勿公开传播。
 """
 import os
 import re
@@ -31,7 +29,7 @@ from datetime import datetime, timedelta, timezone
 
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
 
-# ---- 可配置项（也可在函数控制台用环境变量覆盖）----
+# ---- JRKAN 配置 ----
 INDEX_URL = os.environ.get("INDEX_URL", "https://im-imgs-bucket.oss-accelerate.aliyuncs.com/index.js")
 DEFAULT_PLAY_HOSTS = {
     "line1": "http://play.sportsteam368.com",
@@ -44,18 +42,28 @@ if _php:
         if "=" in _pair:
             _k, _v = _pair.split("=", 1)
             DEFAULT_PLAY_HOSTS[_k.strip()] = _v.strip()
+
+# ---- 大米配置 ----
+DAMI_LIST_URL = os.environ.get("DAMI_LIST_URL", "https://damizhibo.com/list.json")
+DAMI_BASE = os.environ.get("DAMI_BASE", "https://damizhibo.com")
+# 可选：探测每条流是否可用。默认关闭——把直链交给 TVBox 自己试播更稳（播放器有失败切换），
+# 且 404 常表示该场未开赛/已结束而非域名失效，探测反而可能误杀。需要过滤失效线路时设 1。
+DAMI_PROBE = os.environ.get("DAMI_PROBE", "0").strip().lower() not in ("0", "false", "no")
+# 播放页额外线路（on8on8/vivo155/suanzsd6 等包装流），默认关闭：list.json 已含核心线路
+DAMI_EXTRA = os.environ.get("DAMI_EXTRA", "0").strip().lower() not in ("0", "false", "no")
+
 CACHE_TTL = int(os.environ.get("CACHE_TTL", "600"))
-MAX_MATCHES = int(os.environ.get("MAX_MATCHES", "40"))     # 最多处理多少场比赛
+MAX_MATCHES = int(os.environ.get("MAX_MATCHES", "40"))     # JRKAN 最多处理多少场
 MAX_SOURCES = int(os.environ.get("MAX_SOURCES", "9"))      # 每场最多几个播放源
-WORKERS = int(os.environ.get("WORKERS", "16"))             # 并发解签线程数
+WORKERS = int(os.environ.get("WORKERS", "16"))             # 并发线程数
 TIMEOUT = int(os.environ.get("TIMEOUT", "10"))
+PROBE_TIMEOUT = int(os.environ.get("PROBE_TIMEOUT", "5"))  # 单条流探测超时
 
 # paps.html 的 XXTEA 密钥（从混淆 JS 中还原，稳定值）
 XXTEA_KEY = os.environ.get("XXTEA_KEY", "ABCDEFGHIJKLMNOPQRSTUVWX").encode("utf-8")
 
-# 流域名重写：源站解签给出的 hdl3.hwshb.com 是不存在的域名（NXDOMAIN），
-# 电视端解析不了就会一直转圈；CDN 实际域名是 bhswh.com。
-# 格式 "旧=新|旧=新"，可配多个；设为空字符串可关闭重写。
+# 流域名重写：源站解签给出的 hdl3.hwshb.com 不存在（NXDOMAIN），电视端解析不了会转圈；
+# CDN 实际域名是 bhswh.com。格式 "旧=新|旧=新"；设为空可关闭。
 _rewrite_pairs = []
 for _pair in os.environ.get("STREAM_HOST_REWRITE", "hwshb.com=bhswh.com").split("|"):
     if "=" in _pair:
@@ -76,7 +84,7 @@ GH_REPO = os.environ.get("GH_REPO", "eafeen/sports-tv").strip()
 GH_PATH = os.environ.get("GH_PATH", "SportsTV/live/live.m3u").strip()
 GH_BRANCH = os.environ.get("GH_BRANCH", "main").strip()
 
-_cache = {"channels": None, "ts": 0, "count": 0}
+_cache = {"channels": None, "ts": 0, "count": 0, "stats": {}}
 
 
 def http_get(url, referer=None, timeout=None):
@@ -87,6 +95,17 @@ def http_get(url, referer=None, timeout=None):
     req = urllib.request.Request(url, headers=headers)
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return r.read().decode("utf-8", "ignore")
+
+
+def probe_stream(url):
+    """轻量探测一条流是否当前可用（只读前 256 字节）。国内云函数上结果准确。"""
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": UA, "Referer": DAMI_BASE + "/"})
+        with urllib.request.urlopen(req, timeout=PROBE_TIMEOUT) as r:
+            r.read(256)
+            return r.status == 200
+    except Exception:
+        return False
 
 
 # ---------------- XXTEA 解密（paps.html 那套） ----------------
@@ -121,10 +140,10 @@ def decrypt_source_token(s):
     return xxtea_decrypt(raw).rstrip(b"\0").decode("utf-8", "ignore")
 
 
-# ---------------- 赛事清单 ----------------
+# ---------------- JRKAN 赛事清单 ----------------
 
 def parse_index(js_text):
-    """解析 index.js 的 document.write 序列，返回赛事列表"""
+    """解析 index.js 的 document.write 序列，返回赛事列表（保留 home/away/time 供跨源匹配）"""
     matches = []
     cur = None
     for line in js_text.splitlines():
@@ -154,11 +173,12 @@ def parse_index(js_text):
             continue
         parts = [c["league"], c["home"], "VS", c["away"], c["time"]]
         out.append({"name": " ".join(p for p in parts if p).strip(),
-                    "league": c["league"] or "体育", "lines": c["lines"]})
+                    "league": c["league"] or "体育", "home": c["home"],
+                    "away": c["away"], "time": c["time"], "lines": c["lines"]})
     return out
 
 
-# ---------------- 播放页多源 ----------------
+# ---------------- JRKAN 播放页多源 ----------------
 
 def extract_sources(html):
     """从播放页抓出全部播放源按钮 -> [(名称, data-play 路径)]"""
@@ -174,7 +194,7 @@ def extract_sources(html):
 
 
 def resolve_source(host, path, referer):
-    """解一个播放源 -> 真实 m3u8"""
+    """解一个 JRKAN 播放源 -> 真实 m3u8"""
     try:
         if "sm.html?id=" in path:
             sm = re.search(r'sm\.html\?id=(\d+)', path)
@@ -215,12 +235,114 @@ def safe_name(s):
     return re.sub(r"[\\/:*?\"<>|\r\n\t]", "", str(s)).strip()[:70]
 
 
-def build_channels():
-    """抓取全部赛事的全部播放源，返回 TVBox channel 列表"""
+# ---------------- 大米赛事清单 ----------------
+
+def parse_dami(text):
+    """解析大米 list.json -> 赛事列表（signals[].url 为直链 m3u8，无需解签）"""
+    try:
+        rows = json.loads(text)
+    except Exception:
+        return []
+    if not isinstance(rows, list):
+        return []
+    out = []
+    for r in rows:
+        if not isinstance(r, dict):
+            continue
+        sigs = r.get("signals") or []
+        if not isinstance(sigs, list) or not sigs:
+            continue
+        home = str(r.get("home_team") or "").strip()
+        away = str(r.get("away_team") or "").strip()
+        league = str(r.get("league_name") or "").strip()
+        tm = str(r.get("match_time") or "").strip()
+        nid = str(r.get("nami_id") or "").strip()
+        urls, labels = [], []
+        for s in sigs:
+            if not isinstance(s, dict):
+                continue
+            u = str(s.get("url") or "").strip().replace("\\/", "/")
+            if ".m3u8" not in u or u in urls:
+                continue
+            urls.append(u)
+            labels.append(safe_name(s.get("label") or "线路"))
+        if not urls:
+            continue
+        name = " ".join(p for p in (league, home, "VS", away, tm) if p)
+        out.append({"name": safe_name(name), "league": safe_name(league or "体育"),
+                    "home": home, "away": away, "time": tm, "id": nid,
+                    "urls": urls, "labels": labels})
+    return out
+
+
+def dami_extra_urls(match_id):
+    """（可选）从大米播放页补充 list.json 之外的线路（on8on8/vivo155/suanzsd6 等）"""
+    try:
+        html = http_get(f"{DAMI_BASE}/live/{match_id}.html",
+                        referer=DAMI_BASE + "/", timeout=TIMEOUT)
+    except Exception:
+        return []
+    found = []
+    for m in re.finditer(r'https?://[^"\' <>]+?\.m3u8[^"\' <>]*', html):
+        u = m.group(0).replace("\\/", "/")
+        if u not in found:
+            found.append(u)
+    for m in re.finditer(r'(?:liveUrl|url)=([^&"\' ]+\.m3u8[^&"\' ]*)', html):
+        u = urllib.parse.unquote(m.group(1)).replace("\\/", "/")
+        if u not in found:
+            found.append(u)
+    return found
+
+
+def build_dami_channels():
+    txt = http_get(DAMI_LIST_URL, referer=DAMI_BASE + "/", timeout=20)
+    matches = parse_dami(txt)
+    if not matches:
+        return []
+
+    if DAMI_EXTRA:
+        def extra(im):
+            i, m = im
+            return i, dami_extra_urls(m["id"]) if m["id"] else []
+        with ThreadPoolExecutor(max_workers=WORKERS) as ex:
+            for i, found in ex.map(extra, enumerate(matches)):
+                for u in found:
+                    if u not in matches[i]["urls"]:
+                        matches[i]["urls"].append(u)
+                        matches[i]["labels"].append("大米-备用")
+
+    if DAMI_PROBE:
+        slots = [(i, j, m["urls"][j]) for i, m in enumerate(matches)
+                 for j in range(len(m["urls"]))]
+        flags = [False] * len(slots)
+        with ThreadPoolExecutor(max_workers=WORKERS) as ex:
+            futs = {ex.submit(probe_stream, s[2]): k for k, s in enumerate(slots)}
+            for fut, k in futs.items():
+                try:
+                    flags[k] = fut.result()
+                except Exception:
+                    flags[k] = False
+        for k, (i, j, _) in enumerate(slots):
+            if not flags[k]:
+                matches[i]["urls"][j] = None
+        for m in matches:
+            pairs = [(u, l) for u, l in zip(m["urls"], m["labels"]) if u]
+            m["urls"] = [u for u, _ in pairs]
+            m["labels"] = [l for _, l in pairs]
+
+    return [{"name": m["name"], "group": m["league"], "urls": m["urls"],
+             "labels": m["labels"], "home": m["home"], "away": m["away"],
+             "time": m["time"], "source": "大米"}
+            for m in matches if m["urls"]]
+
+
+# ---------------- 两源构建与合并 ----------------
+
+def build_jrkan_channels():
     js = http_get(INDEX_URL, timeout=20)
     matches = parse_index(js)
     if not matches:
-        raise RuntimeError("赛事清单为空")
+        raise RuntimeError("JRKAN 赛事清单为空")
 
     jobs = []
     for m in matches[:MAX_MATCHES]:
@@ -229,7 +351,6 @@ def build_channels():
         jobs.append((m, host, sid))
     page_urls = [f"{host}/play/steam{sid}.html" for _, host, sid in jobs]
 
-    # 阶段 A：并发抓播放页
     pages = [None] * len(jobs)
     with ThreadPoolExecutor(max_workers=WORKERS) as ex:
         futs = {ex.submit(http_get, url, host): i
@@ -240,7 +361,6 @@ def build_channels():
             except Exception:
                 pages[i] = None
 
-    # 阶段 B：并发解每个源
     tasks = []
     for i, (m, host, sid) in enumerate(jobs):
         if not pages[i]:
@@ -262,7 +382,8 @@ def build_channels():
         if not real:
             continue
         d = buckets.setdefault(i, {"name": safe_name(m["name"]),
-                                   "league": safe_name(m["league"]), "urls": [], "labels": []})
+                                   "league": safe_name(m["league"]), "urls": [], "labels": [],
+                                   "home": m["home"], "away": m["away"], "time": m["time"]})
         key = real.split("?")[0]
         if key in [u.split("?")[0] for u in d["urls"]]:
             continue
@@ -273,14 +394,87 @@ def build_channels():
         d = buckets[i]
         if d["urls"]:
             channels.append({"name": d["name"], "group": d["league"],
-                             "urls": d["urls"], "labels": d["labels"]})
+                             "urls": d["urls"], "labels": d["labels"],
+                             "home": d["home"], "away": d["away"], "time": d["time"],
+                             "source": "JR"})
     return channels
 
+
+def norm_team(s):
+    s = re.sub(r"\s+", "", str(s or ""))
+    s = re.sub(r"[（(][^)）]*[)）]", "", s)
+    return s.lower()
+
+
+def match_key(ch):
+    """同一场比赛的键：两队名（排序后集合）+ 月日；队名缺失时退化为名称匹配"""
+    a, b = norm_team(ch.get("home")), norm_team(ch.get("away"))
+    m = re.search(r"(\d{1,2})[-/](\d{1,2})", str(ch.get("time") or ""))
+    day = "%02d-%02d" % (int(m.group(1)), int(m.group(2))) if m else ""
+    if not a or not b:
+        return ("__name__", ch.get("name", ""), day)
+    pair = (a, b) if a < b else (b, a)
+    return (pair, day)
+
+
+def merge_channels(groups):
+    """把多源 channel 按 match_key 合并：同一场的线路并进一个 urls[]，顺序去重"""
+    buckets, order = {}, []
+    for channels, source in groups:
+        for ch in channels:
+            key = match_key(ch)
+            if key not in buckets:
+                buckets[key] = {"name": ch["name"], "group": ch["group"],
+                                "urls": [], "labels": [], "sources": []}
+                order.append(key)
+            d = buckets[key]
+            if source not in d["sources"]:
+                d["sources"].append(source)
+            for u, l in zip(ch["urls"], ch["labels"]):
+                if u.split("?")[0] in [x.split("?")[0] for x in d["urls"]]:
+                    continue
+                d["urls"].append(u)
+                d["labels"].append(l)
+    out = []
+    for k in order:
+        d = buckets[k]
+        if not d["urls"]:
+            continue
+        out.append({"name": d["name"], "group": d["group"],
+                    "urls": d["urls"], "labels": d["labels"]})
+    return out
+
+
+def build_channels():
+    stats, groups = {}, []
+    try:
+        jr = build_jrkan_channels()
+        groups.append((jr, "JR"))
+        stats["jrkan"] = {"matches": len(jr), "urls": sum(len(c["urls"]) for c in jr)}
+    except Exception as e:
+        stats["jrkan"] = {"error": "%s %s" % (type(e).__name__, str(e)[:80])}
+    try:
+        dm = build_dami_channels()
+        groups.append((dm, "大米"))
+        stats["dami"] = {"matches": len(dm), "urls": sum(len(c["urls"]) for c in dm)}
+    except Exception as e:
+        stats["dami"] = {"error": "%s %s" % (type(e).__name__, str(e)[:80])}
+
+    merged = merge_channels(groups)
+    stats["options"] = {"PROBE": DAMI_PROBE, "EXTRA": DAMI_EXTRA}
+    stats["total"] = {"channels": len(merged), "urls": sum(len(c["urls"]) for c in merged)}
+    _cache["stats"] = stats
+    if not merged:
+        raise RuntimeError("两源均无有效赛事: " + json.dumps(stats, ensure_ascii=False)[:200])
+    return merged
+
+
+# ---------------- 输出 ----------------
 
 def build_m3u(channels):
     tz = timezone(timedelta(hours=8))
     now = datetime.now(tz).strftime("%Y-%m-%d %H:%M:%S")
-    lines = ["#EXTM3U", f'#EXTINF:-1 group-title="说明",生成时间 {now}（实时解签·多源·零token）', "#"]
+    lines = ["#EXTM3U", f'#EXTINF:-1 group-title="说明",生成时间 {now}（JR+大米双源·多线路·零token）', "#"]
     count = 0
     for ch in channels:
         for i, url in enumerate(ch["urls"]):
@@ -356,7 +550,13 @@ def main_handler(event, context):
 
     m3u, count = build_m3u(channels)
     if is_http:
-        if fmt in ("json", "tvbox", "1"):
+        if fmt == "debug":
+            body = json.dumps({"stats": _cache["stats"],
+                               "sample": [{"name": c["name"], "group": c["group"],
+                                           "urls": len(c["urls"])} for c in channels[:8]]},
+                              ensure_ascii=False)
+            ctype = "application/json; charset=utf-8"
+        elif fmt in ("json", "tvbox", "1"):
             body = build_json(channels)
             ctype = "application/json; charset=utf-8"
         else:
@@ -366,7 +566,7 @@ def main_handler(event, context):
                             "Access-Control-Allow-Origin": "*"},
                 "body": body, "isBase64Encoded": False}
 
-    result = {"ok": True, "count": count, "channels": len(channels)}
+    result = {"ok": True, "count": count, "channels": len(channels), "stats": _cache["stats"]}
     if GH_TOKEN:
         try:
             github_put_file(GH_TOKEN, GH_REPO, GH_PATH, m3u,
@@ -382,5 +582,6 @@ def main_handler(event, context):
 if __name__ == "__main__":
     ch = build_channels()
     print("channels:", len(ch), "urls:", sum(len(c["urls"]) for c in ch))
-    for c in ch[:3]:
-        print(c["name"], "->", len(c["urls"]), c["labels"])
+    print("stats:", json.dumps(_cache["stats"], ensure_ascii=False))
+    for c in ch[:5]:
+        print(c["name"], "->", len(c["urls"]), c["labels"][:4])
